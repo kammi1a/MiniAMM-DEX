@@ -1,27 +1,6 @@
-const fs = require('fs'),
-  solc = require('solc'),
-  ethers = require('ethers')
-const sources = {}
-for (const name of ['MiniAMM', 'DemoToken'])
-  sources[name] = { content: fs.readFileSync('src/' + name + '.sol', 'utf8') }
-const build = JSON.parse(
-  solc.compile(
-    JSON.stringify({
-      language: 'Solidity',
-      sources,
-      settings: {
-        evmVersion: 'shanghai',
-        outputSelection: { '*': { '*': ['abi', 'evm.bytecode.object'] } },
-      },
-    }),
-    {
-      import: (path) => ({
-        contents: fs.readFileSync('node_modules/' + path, 'utf8'),
-      }),
-    },
-  ),
-)
-if (!build.contracts) throw Error(JSON.stringify(build.errors))
+const ethers = require('ethers')
+const { artifacts } = require('hardhat')
+
 module.exports = async function setup(rpc, seed = true) {
   const provider = new ethers.BrowserProvider(rpc, undefined, {
     cacheTimeout: -1,
@@ -29,10 +8,10 @@ module.exports = async function setup(rpc, seed = true) {
   provider.pollingInterval = 30
   const signer = await provider.getSigner()
   async function deploy(name, ...args) {
-    const c = build.contracts[name][name]
+    const c = await artifacts.readArtifact(name)
     const instance = await new ethers.ContractFactory(
       c.abi,
-      c.evm.bytecode.object,
+      c.bytecode,
       signer,
     ).deploy(...args)
     return instance.waitForDeployment()

@@ -1,13 +1,8 @@
 const fs = require('fs'),
   http = require('http'),
   setup = require('./setup')
-const chain = require('ganache').server({
-  logging: { quiet: true },
-  chain: { chainId: 31337 },
-})
-async function main() {
-  await chain.listen(8545, '127.0.0.1')
-  const { a, b, p } = await setup(chain.provider)
+module.exports = async function start(provider) {
+  const { a, b, p } = await setup(provider)
   const config = {
     a: a.target,
     b: b.target,
@@ -36,7 +31,3 @@ async function main() {
       console.log('Open http://127.0.0.1:3000 • local test chain only'),
     )
 }
-main().catch((e) => {
-  console.error(e)
-  process.exit(1)
-})

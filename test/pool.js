@@ -1,7 +1,7 @@
-const { test, before, beforeEach, after } = require('node:test')
+const { it: test, before, beforeEach } = require('mocha')
 const { equal, rejects, ok, deepEqual } = require('node:assert/strict')
 const setup = require('../setup')
-const rpc = require('ganache').provider({ logging: { quiet: true } })
+const rpc = require('hardhat').network.provider
 let a, b, p, me, id
 const call = (method) =>
   rpc.request({ method, params: method === 'evm_revert' ? [id] : [] })
@@ -17,7 +17,6 @@ beforeEach(async () => {
   await call('evm_revert')
   id = await call('evm_snapshot')
 })
-after(() => rpc.disconnect())
 const seed = () => p.addLiquidity(1000000, 4000000, 1999000)
 const reserves = async () => [await p.reserveA(), await p.reserveB()]
 const swap = (t, n, min = 0) => p.swap(t.target, n, min, me)

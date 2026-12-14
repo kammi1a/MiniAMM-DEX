@@ -566,10 +566,18 @@
               value: ethers.parseEther('1'),
             })
           ).wait()
+        const transfers = []
         for (const t of [config.a, config.b]) {
           const token = new ethers.Contract(t, config.token, donor)
-          if ((await token.balanceOf(user.address)) === 0n)
-            await (await token.transfer(user.address, 5000000)).wait()
+          if ((await token.balanceOf(user.address)) > 0n) continue
+          const available = await token.balanceOf(donor.address)
+          if (available === 0n)
+            throw Error('У раздающего аккаунта закончился токен ' + await token.symbol() + '. Используйте аккаунт с токенами.')
+          const amount = available >= 500000n ? 500000n : available
+          transfers.push({ token, amount })
+        }
+        for (const { token, amount } of transfers) {
+          await (await token.transfer(user.address, amount)).wait()
         }
         if (
           (await chain()) !== 31337n ||

@@ -4,15 +4,15 @@ A classroom constant-product exchange for a single ERC-20 pair. The pool is also
 
 ## Run locally
 
-Use Node.js 22 or 24 and npm. From this directory:
+Use Node.js 22 LTS and npm. From this directory:
 
 ```sh
-npm install
+npm ci
 npm test
 npm start
 ```
 
-Open http://127.0.0.1:3000. The server compiles Solidity with solc, starts a temporary Ganache chain on 127.0.0.1:8545 (31337), deploys two test tokens and seeds the pool. Stop with Ctrl+C. Restarting creates a new chain. Reload the page after restart. The standalone web/index.html opened via file:// simulates the same calculations without blockchain transactions.
+Open http://127.0.0.1:3000. Hardhat compiles Solidity using local solc 0.8.26 and starts a temporary Hardhat Network node on 127.0.0.1:8545 (31337), deploys two test tokens and seeds the pool. Stop with Ctrl+C. Restarting creates a new chain. Reload the page after restart. The standalone web/index.html opened via file:// simulates the same calculations without blockchain transactions.
 
 The default signer is an unlocked local test account. Use only on an isolated development machine. Never expose RPC or use real assets. Optional MetaMask mode requires a dedicated test account on this local network. The local deployer supplies demo tokens and test gas to empty balances on connection. The UI requests approvals for the required amounts when needed. A and B use four decimals. LP is shown in classroom units of 10,000 raw shares, independent of MLP metadata. All contract examples below use raw units.
 
@@ -55,4 +55,4 @@ A larger trade takes a larger fraction of B while increasing A. The interface pl
 
 ## Verification
 
-The Node test suite uses local EVM snapshots, five fixed quotes, proportional and capped deposits, withdrawals, both swap directions, rejected transactions and donations. A seeded generator checks 100 bounded quotes and 40 consecutive swaps. These are finite checks, not a proof. The instructor's hidden suite is separate.
+The Hardhat and Mocha test suite uses local EVM snapshots, five fixed quotes, proportional and capped deposits, withdrawals, both swap directions, rejected transactions and donations. A seeded generator checks 100 bounded quotes and 40 consecutive swaps. These are finite checks, not a proof. The instructor's hidden suite is separate.
