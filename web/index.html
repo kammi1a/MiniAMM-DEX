@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>MiniAMM • A / B</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f5f6fc;
+      color: #20223b;
+      font: 15px/1.5 system-ui;
+      margin: 0;
+    }
+    main {
+      width: min(94%, 850px);
+      margin: 2vh auto;
+    }
+    header,
+    .row,
+    .tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    header {
+      margin: 22px 0;
+    }
+    strong {
+      font-size: 22px;
+      letter-spacing: -1px;
+    }
+    em {
+      color: #6350db;
+      font-style: normal;
+    }
+    button,
+    select {
+      cursor: pointer;
+      font: 600 14px system-ui;
+      border: 0;
+      padding: 11px 14px;
+      border-radius: 12px;
+      color: #523bc0;
+      background: #ece9ff;
+    }
+    button:hover {
+      filter: brightness(0.96);
+    }
+    button:disabled {
+      opacity: 0.55;
+    }
+    section,
+    details {
+      padding: 21px;
+      background: white;
+      border-radius: 20px;
+      border: 1px solid #e5e6f0;
+      min-width: 0;
+    }
+    aside {
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 15px;
+    }
+    .tabs {
+      background: #f4f4fb;
+      padding: 4px;
+      border-radius: 13px;
+      gap: 0;
+    }
+    .tabs button {
+      flex: 1;
+      background: none;
+      color: #61607a;
+      padding: 11px 4px;
+    }
+    .tabs .active {
+      color: #523bc0;
+      background: white;
+      box-shadow: 0 1px 6px #13144a14;
+    }
+    label {
+      display: block;
+      background: #f6f7fc;
+      padding: 13px 16px;
+      border-radius: 15px;
+      margin: 12px 0;
+      color: #605e78;
+      font-size: 13px;
+    }
+    input {
+      font: bold 27px system-ui;
+      color: #21213a;
+      border: none;
+      background: none;
+      width: 70%;
+      outline-color: #7761df;
+    }
+    label b {
+      font-size: 19px;
+      color: #5646c3;
+    }
+    #flip {
+      display: block;
+      position: relative;
+      margin: -24px auto;
+      padding: 5px 13px;
+      font-size: 19px;
+      border: 3px solid white;
+    }
+    #go {
+      background: #6149d7;
+      width: 100%;
+      padding: 15px;
+      color: white;
+      font-size: 16px;
+      margin-top: 12px;
+    }
+    .pool {
+      background: #29254c;
+      color: white;
+    }
+    .pool .row {
+      font-size: 24px;
+      font-weight: 650;
+      margin: 10px 0;
+    }
+    .pool small {
+      color: #d2caff;
+    }
+    .foot,
+    small {
+      font-size: 13px;
+      color: #656582;
+      overflow-wrap: anywhere;
+    }
+    #status,
+    #feedback {
+      color: #12664c;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+      margin-top: 10px;
+    }
+    #feedback {
+      background: white;
+      padding: 10px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    #info {
+      margin: 12px 0;
+      font-size: 14px;
+    }
+    summary {
+      font-weight: 600;
+      cursor: pointer;
+    }
+    details {
+      margin-top: 13px;
+      padding: 14px 20px;
+    }
+    article {
+      border-top: 1px solid #eee;
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+    p {
+      margin: 7px 0;
+    }
+    h3 {
+      margin: 0 0 8px;
+    }
+    select {
+      padding: 6px;
+    }
+    #mode {
+      color: #31775d;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 690px) {
+      .layout {
+        display: flex;
+        flex-direction: column;
+      }
+      section {
+        padding: 15px;
+      }
+      header {
+        margin: 12px 0;
+      }
+      header button {
+        font-size: 12px;
+        padding: 8px;
+      }
+      strong {
+        font-size: 19px;
+      }
+      #account {
+        display: none;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <strong><em>⇄</em> MiniAMM</strong><small id="mode">● Симуляция</small
+      ><small id="account"></small><button id="wallet">Начать заново</button>
+    </header>
+    <div id="feedback" hidden role="status"></div>
+    <div class="layout">
+      <section>
+        <div class="tabs">
+          <button>Обмен</button><button>Внести</button><button>Вывести</button>
+        </div>
+        <label
+          ><span id="title1"></span>
+          <div class="row">
+            <input id="first" inputmode="decimal" /><b id="coin1"></b></div
+        ></label>
+        <button id="flip" aria-label="Сменить направление">⇅</button>
+        <label id="secondBox"
+          ><span id="title2"></span>
+          <div class="row">
+            <input id="second" inputmode="decimal" /><b id="coin2"></b></div
+        ></label>
+        <div class="row">
+          <small>Проскальзывание</small
+          ><select id="slip">
+            <option value="50">0,5%</option>
+            <option value="100">1%</option>
+            <option value="10">0,1%</option>
+            <option value="0">0%</option>
+          </select>
+        </div>
+        <div id="info"></div>
+        <button id="go"></button>
+        <div id="status" role="status"></div>
+      </section>
+      <aside>
+        <section class="pool">
+          <small>В ПУЛЕ</small>
+          <div class="row" id="pool"></div>
+          <div id="price"></div>
+        </section>
+        <section>
+          <h3>Мой кошелёк</h3>
+          <div id="balances"></div>
+        </section>
+      </aside>
+    </div>
+    <details hidden>
+      <summary>История операций</summary>
+      <div id="log"></div>
+    </details>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      fmt = (n) =>
+        (Number(n) / 10000).toLocaleString('ru-RU', {
+          maximumFractionDigits: 4,
+        })
+    const live = location.protocol !== 'file:',
+      tabs = [...document.querySelectorAll('.tabs button')]
+    let x = 1000000n,
+      y = 4000000n,
+      s = 2000000n,
+      l = 1999000n,
+      a = 9000000n,
+      b = 6000000n
+    let tab = 0,
+      reverse = false,
+      tx,
+      config,
+      signer,
+      A,
+      B,
+      P,
+      addr,
+      busy = false,
+      historyCount = 0
+    const decimal = (n) =>
+      n.toLocaleString('ru-RU', { maximumFractionDigits: 8 })
+    const row = (k, v) =>
+      '<div class="row"><span>' + k + '</span><b>' + v + '</b></div>'
+    function input(id) {
+      const raw = $(id).value.trim().replace(',', '.')
+      if (!/^\d{1,7}(\.\d{0,4})?$/.test(raw)) return 0n
+      const [whole, part = ''] = raw.split('.')
+      return BigInt(whole + part.padEnd(4, '0'))
+    }
+    function render() {
+      tabs.forEach((t, i) => t.classList.toggle('active', tab === i))
+      $('pool').innerHTML =
+        '<span>' + fmt(x) + ' A</span><span>' + fmt(y) + ' B</span>'
+      $('price').textContent = '1 A ≈ ' + decimal(Number(y) / Number(x)) + ' B'
+      $('balances').innerHTML =
+        row('Токены', fmt(a) + ' A · ' + fmt(b) + ' B') +
+        row('Мои доли', fmt(l) + ' LP')
+      $('first').value = tab ? '1' : '10'
+      $('second').value = '5'
+      $('secondBox').hidden = tab === 2
+      $('second').readOnly = tab !== 1
+      $('flip').hidden = tab !== 0
+      $('title1').textContent = ['Отдаю', 'Максимум A', 'Возвращаю доли'][tab]
+      $('title2').textContent = tab ? 'Максимум B' : 'Получу'
+      $('coin1').textContent = tab === 2 ? 'LP' : !tab && reverse ? 'B' : 'A'
+      $('coin2').textContent = !tab && reverse ? 'A' : 'B'
+      $('status').textContent = ''
+      calculate()
+    }
+    function calculate() {
+      const n = input('first'),
+        m = input('second'),
+        min = (v) => (v * (10000n - BigInt($('slip').value))) / 10000n
+      let ok, info
+      if (tab === 0) {
+        const X = reverse ? y : x,
+          Y = reverse ? x : y,
+          t = reverse ? 'B' : 'A',
+          u = reverse ? 'A' : 'B'
+        const out = (n * 997n * Y) / (X * 1000n + n * 997n)
+        $('second').value = fmt(out)
+        ok = out > 0n && n <= (reverse ? b : a)
+        info =
+          row('Комиссия 0,3%', decimal((Number(n) * 0.003) / 10000) + ' ' + t) +
+          row('Получу минимум', fmt(min(out)) + ' ' + u)
+        tx = {
+          label: fmt(n) + ' ' + t + ' → ' + fmt(out) + ' ' + u,
+          approvals: [[reverse ? B : A, n]],
+          method: 'swap',
+          args: [(reverse ? B : A)?.target, n, min(out), addr],
+          apply() {
+            if (reverse) {
+              y += n
+              x -= out
+              b -= n
+              a += out
+            } else {
+              x += n
+              y -= out
+              a -= n
+              b += out
+            }
+          },
+        }
+      } else if (tab === 1) {
+        const opt = (n * y) / x,
+          U = opt <= m ? n : (m * x) / y,
+          V = opt <= m ? opt : m,
+          H = (U * s) / x < (V * s) / y ? (U * s) / x : (V * s) / y
+        ok = H > 0n && U <= a && V <= b
+        info =
+          row('Потрачу', fmt(U) + ' A + ' + fmt(V) + ' B') +
+          row('Получу', fmt(H) + ' LP')
+        tx = {
+          label: fmt(U) + ' A + ' + fmt(V) + ' B → ' + fmt(H) + ' LP',
+          approvals: [
+            [A, U],
+            [B, V],
+          ],
+          method: 'addLiquidity',
+          args: [n, m, min(H)],
+          apply() {
+            x += U
+            y += V
+            a -= U
+            b -= V
+            s += H
+            l += H
+          },
+        }
+      } else {
+        const U = (n * x) / s,
+          V = (n * y) / s
+        ok = n <= l && U > 0n && V > 0n
+        info =
+          row('Получу', fmt(U) + ' A + ' + fmt(V) + ' B') +
+          row('Останется', fmt(l - n) + ' LP')
+        tx = {
+          label: fmt(n) + ' LP → ' + fmt(U) + ' A + ' + fmt(V) + ' B',
+          approvals: [],
+          method: 'removeLiquidity',
+          args: [n, min(U), min(V)],
+          apply() {
+            x -= U
+            y -= V
+            a += U
+            b += V
+            s -= n
+            l -= n
+          },
+        }
+      }
+      $('info').innerHTML = ok
+        ? info
+        : 'Проверь баланс и сумму. Можно вводить до 4 знаков после запятой.'
+      $('go').disabled = busy || !ok || (live && !P)
+      $('go').textContent = busy
+        ? 'Подождите…'
+        : ['Обменять', 'Внести', 'Вывести'][tab]
+    }
+    let reader
+    async function refresh() {
+      const pool = P.connect(reader)
+      const blockTag = await reader.getBlockNumber()
+      ;[x, y, s, l, a, b] = await Promise.all([
+        pool.reserveA({blockTag}),
+        pool.reserveB({blockTag}),
+        pool.totalSupply({blockTag}),
+        pool.balanceOf(addr, {blockTag}),
+        A.connect(reader).balanceOf(addr, {blockTag}),
+        B.connect(reader).balanceOf(addr, {blockTag}),
+      ])
+      render()
+      if ($('mode').textContent.includes('MetaMask')) $('feedback').textContent='✓ MetaMask · '+addr+' · сеть 31337'
+    }
+    function lock(flag) {
+      busy = flag
+      document
+        .querySelectorAll('button,input,select')
+        .forEach((el) => (el.disabled = flag))
+      calculate()
+    }
+    $('go').onclick = async () => {
+      const action = tx,
+        old = x * y
+      lock(true)
+      try {
+        let hash = ''
+        if (live) {
+          for (const [token, value] of action.approvals) {
+            if ((await token.connect(reader).allowance(addr, P.target)) < value) {
+              $('status').textContent =
+                'Approve · разрешение на ' +
+                fmt(value) +
+                ' ' +
+                (await token.connect(reader).symbol())
+              await (await token.approve(P.target, value)).wait()
+            }
+          }
+          $('status').textContent =
+            'Ожидаем подтверждение ' + action.method + '…'
+          const receipt = await (await P[action.method](...action.args)).wait()
+          hash = receipt.hash
+          await refresh()
+        } else {
+          action.apply()
+          render()
+        }
+        $("log").parentElement.hidden=false
+        const item = document.createElement('article')
+        item.textContent =
+          action.method +
+          ' · ' +
+          action.label +
+          '   |   k  ' +
+          decimal(Number(old) / 1e8) +
+          ' → ' +
+          decimal(Number(x * y) / 1e8)
+        const note = document.createElement('p')
+        note.className = 'foot'
+        note.textContent =
+          hash || 'Симуляция · ' + new Date().toLocaleTimeString()
+        item.append(note)
+        $('log').prepend(item)
+        $('status').textContent = '✓ Готово. ' + action.label
+      } catch (e) {
+        $('status').textContent = e.shortMessage || e.message
+      } finally {
+        lock(false)
+      }
+    }
+    tabs.forEach(
+      (el, i) =>
+        (el.onclick = () => {
+          tab = i
+          render()
+        }),
+    )
+    $('flip').onclick = () => {
+      reverse = !reverse
+      render()
+    }
+    document.oninput = () => {
+      $('status').textContent = ''
+      calculate()
+    }
+    $('wallet').onclick = () => location.reload()
+    render()
+    const rpc = 'http://127.0.0.1:8545'
+    const notice = (msg, error = false) => {
+      const box = $('feedback')
+      box.hidden = false
+      box.style.color = error ? '#a02d14' : '#19553a'
+      box.textContent = msg
+    }
+    async function connect(external) {
+      const local = new ethers.JsonRpcProvider(rpc, undefined, {
+        cacheTimeout: -1,
+      })
+      local.pollingInterval = 150
+      let user
+      if (external) {
+        const wallet =
+          window.ethereum?.providers?.find((p) => p.isMetaMask) ||
+          window.ethereum
+        if (!wallet)
+          throw Error(
+            'Расширение недоступно. Проверьте доступ MetaMask к сайту 127.0.0.1 в Chrome.',
+          )
+        const request = (method, params = []) =>
+          wallet.request({ method, params })
+        notice(
+          'Проверяю доступ к аккаунту. Откройте значок лисы, если MetaMask ждёт подтверждения.',
+        )
+        let accounts = await request('eth_accounts')
+        if (!accounts.length) accounts = await request('eth_requestAccounts')
+        if (!accounts.length) throw Error('Выберите учебный аккаунт MetaMask.')
+        const chain = async () => BigInt(await request('eth_chainId'))
+        if ((await chain()) !== 31337n) {
+          notice(
+            'Подтвердите переключение сети сайта на MiniAMM Local в MetaMask.',
+          )
+          try {
+            await request('wallet_switchEthereumChain', [{ chainId: '0x7a69' }])
+          } catch (e) {
+            if (e.code === 4902)
+              throw Error(
+                'Добавьте сеть MiniAMM Local с RPC ' +
+                  rpc +
+                  ' и Chain ID 31337.',
+              )
+            throw e
+          }
+        }
+        if ((await chain()) !== 31337n)
+          throw Error('Для этого сайта выберите MiniAMM Local, ID 31337.')
+        notice('Сверяю сеть кошелька с локальным пулом…')
+        const code = await request('eth_getCode', [config.p, 'latest'])
+        if (code === '0x' || code !== (await local.getCode(config.p)))
+          throw Error(
+            'Кошелёк не видит этот пул. Проверьте RPC сети 31337 в MetaMask. Нужен ' +
+              rpc +
+              '. Затем обновите страницу.',
+          )
+        const provider = new ethers.BrowserProvider(wallet)
+        provider.pollingInterval = 250
+        user = await provider.getSigner(accounts[0])
+        notice('Кошелёк найден. Проверяю тестовые ETH и токены A и B…')
+        const donor = await local.getSigner()
+        if ((await local.getBalance(user.address)) === 0n)
+          await (
+            await donor.sendTransaction({
+              to: user.address,
+              value: ethers.parseEther('1'),
+            })
+          ).wait()
+        for (const t of [config.a, config.b]) {
+          const token = new ethers.Contract(t, config.token, donor)
+          if ((await token.balanceOf(user.address)) === 0n)
+            await (await token.transfer(user.address, 5000000)).wait()
+        }
+        if (
+          (await chain()) !== 31337n ||
+          (await request('eth_accounts'))[0]?.toLowerCase() !==
+            user.address.toLowerCase()
+        )
+          throw Error('Сеть или аккаунт изменились. Повторите подключение.')
+        for (const event of ['chainChanged', 'accountsChanged'])
+          wallet.on(event, () => location.reload())
+      } else user = await local.getSigner()
+      reader = local
+      signer = user
+      addr = user.address
+      A = new ethers.Contract(config.a, config.token, user)
+      B = new ethers.Contract(config.b, config.token, user)
+      P = new ethers.Contract(config.p, config.pool, user)
+      await refresh()
+      $('mode').textContent = external ? '● MetaMask' : '● Local EVM'
+      $('account').textContent = addr.slice(0, 7) + '…' + addr.slice(-5)
+      $('wallet').textContent = external
+        ? 'Вернуться в Local'
+        : 'Подключить MetaMask'
+      if (external)
+        notice(
+          '✓ MetaMask подключён · ' +
+            addr +
+            ' · сеть 31337',
+        )
+      if (external) $('wallet').onclick = () => location.reload()
+    }
+    if (live) {
+      lock(true)
+      $('mode').textContent = 'Загрузка…'
+      const script = document.createElement('script')
+      script.src = '/ethers.js'
+      script.onload = async () => {
+        try {
+          config = await (await fetch('/config')).json()
+          await connect(false)
+          $('wallet').onclick = async () => {
+            lock(true)
+            try {
+              $('wallet').textContent = 'Подключение…'
+              await connect(true)
+            } catch (e) {
+              const reason =
+                e.code === 4001
+                  ? 'Запрос отклонён.'
+                  : e.code === -32002
+                    ? 'Откройте значок лисы в Chrome. Там уже ожидает запрос.'
+                    : e.shortMessage || e.message
+              $('wallet').textContent = 'Подключить MetaMask'
+              notice('Подключение не завершено. ' + reason, true)
+              if (addr && $('mode').textContent.includes('Local'))
+                await connect(false)
+            } finally {
+              lock(false)
+            }
+          }
+        } catch (e) {
+          $('status').textContent = e.message
+        } finally {
+          lock(false)
+        }
+      }
+      document.head.append(script)
+    }
+  </script>
+</html>
